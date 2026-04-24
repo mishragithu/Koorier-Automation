@@ -1,0 +1,40 @@
+pipeline {
+    agent any
+    
+    triggers {
+        cron '''TZ=Asia/Kolkata
+                0 20 * * *'''
+    }
+
+    stages {
+        stage('Initial Build') {
+            steps {
+                echo 'Building...'                
+            }
+        }
+        
+        stage('Cleanup') {
+            steps {
+                script {
+                    build job: 'Playwright/cleanup'
+                }
+            }
+        }
+        
+        stage('Trigger Playwright Setup') {
+            steps {
+                script {
+                    build job: 'Playwright/setup'
+                }
+            }
+        }
+        
+        stage('Trigger Playwright Workflow 0') {
+            steps {
+                script {                    
+                    build job: 'Playwright/workflow/Workflow_0'
+                }
+            }
+        }       
+    }
+}

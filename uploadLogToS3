@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    environment {
+        // Set your S3 bucket name and the file path
+        S3_BUCKET = 'jenkins-automation-logs'
+        FILE_PATH = '/home/jenkins/automation/logs/allLogs.log'
+    }
+
+    stages {
+        stage('Copy File to S3') {
+            steps {
+                script {
+                    echo "Copying logs from EC2 to S3..."
+                    def today = sh(script: 'date +%d-%m-%Y', returnStdout: true).trim()
+                    sh "aws s3 cp ${FILE_PATH} s3://${S3_BUCKET}/${today}/logs/"
+                    echo "Logs copied successfully!"
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            script {
+                def today = sh(script: 'date +%d-%m-%Y', returnStdout: true).trim()
+                
+                office365ConnectorSend webhookUrl: "${WEBHOOK_URL}",
+                message: """
+*Uploading Logs to S3 Succeed - ${today}* \n
+[*Download Logs*](${HTTP_URL}/${today}/logs/allLogs.log)
+
+                        """,
+                color : '#00ff00'
+            }
+        }
+        failure {
+            script {
+                def today = sh(script: 'date +%d-%m-%Y', returnStdout: true).trim()
+                
+            office365ConnectorSend webhookUrl: "${WEBHOOK_URL}",
+            message: """
+*Uploading Logs to S3 Failed - ${today}* \n""",
+            color : '#ff0000'
+            }
+        }
+    }
+}

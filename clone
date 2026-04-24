@@ -1,0 +1,27 @@
+pipeline {
+    agent any
+    tools {
+        nodejs "node"
+    }
+    environment {
+        WORKING_DIR = "${WORKING_DIR}"
+        BRANCH = "${params.BRANCH}"
+    }
+    
+    parameters {
+        string(name: 'BRANCH', description: 'Branch to clone')
+    }
+
+    stages {
+        
+        stage('Clone Repo') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    echo "Branch to clone: ${env.BRANCH}"
+                    git branch: "${env.BRANCH}", credentialsId: 'SSH-Automation', url: 'git@github.com:koorier-inc/automation.git'
+                }
+            }
+        }
+
+    }
+}

@@ -1,0 +1,18 @@
+pipeline {
+    agent any
+    tools {
+        nodejs "node"
+    }
+    environment {
+        WORKING_DIR = "${CLONE_DIR}"
+        HTTP_URL = "${HTTP_URL}"
+    }
+
+    stages {
+        stage('Cleanup Automation Repo') {
+            steps {
+                    sh 'rm -rf ${CLONE_DIR}/automation*'
+            }
+        }
+    }
+}

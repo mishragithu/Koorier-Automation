@@ -1,0 +1,51 @@
+pipeline {
+    agent any
+    tools {
+        nodejs "node"
+    }
+    environment {
+        WORKING_DIR = "${WORKING_DIR}"
+        HTTP_URL = "${HTTP_URL}"
+        TAG = "@${params.TAG}"
+        BRANCH = "${params.BRANCH}"
+    }
+    
+    parameters {
+        string(name: 'BRANCH', description: 'Branch to clone')
+        string(name: 'TAG', description: 'Tag to run')
+    }
+
+    stages {
+        
+        stage('Clone Repo') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    echo "Branch to clone: ${env.BRANCH}"
+                    git branch: "${env.BRANCH}", credentialsId: 'SSH-Automation', url: 'git@github.com:koorier-inc/automation.git'
+                }
+            }
+        }
+
+        stage('Run tag') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    echo  "${env.TAG}"
+                    sh "npx cross-env USE_ALLURE=true cucumber-js --tags \"${env.TAG}\""
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            dir("${WORKING_DIR}") {
+                script {                        
+                    build job: 'Playwright/Host Allure Report', parameters: [
+                        string(name: 'BUILD_NUMBER', value: "${env.BUILD_NUMBER}"),
+                        string(name: 'WORKFLOW', value: "${JOB_BASE_NAME}")
+                    ]
+                }
+            }
+        }
+    }
+}

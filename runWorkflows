@@ -1,0 +1,132 @@
+pipeline {
+    agent any
+
+    triggers {
+        cron '''TZ=Asia/Kolkata
+        0 21 * * *'''
+    }
+ 
+    stages {
+        // stage('Run Workflow 0') {
+        //     steps {
+        //         script {
+        //             catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+        //                 echo "Triggering Workflow 0"
+        //                 build job: 'Playwright/workflow/Workflow_0', wait: true
+        //             }
+        //         }
+        //     }
+        // }
+        
+        stage('Run Workflow 1') {
+           steps {
+               script {
+                   catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                       echo "Triggering Workflow 1"
+                       build job: 'Playwright/workflow/Workflow_1', wait: true
+                   }
+               }
+           }
+        }
+        
+        stage('Run Workflow 2') {
+            steps {
+                script {
+                    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                        echo "Triggering Workflow 2"
+                        build job: 'Playwright/workflow/Workflow_2', wait: true
+                    }
+                }
+            }
+        }
+        
+        // stage('Run Workflow 3') {
+        //     steps {
+        //         script {
+        //             catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+        //                 echo "Triggering Workflow 3"
+        //                 build job: 'Playwright/workflow/Workflow_3', wait: true
+        //             }
+        //         }
+        //     }
+        // }
+        
+        stage('Run Workflow 4') {
+            steps {
+                script {
+                    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                        echo "Triggering Workflow 4"
+                        build job: 'Playwright/workflow/Workflow_4', wait: true
+                    }
+                }
+            }
+        }
+        
+        stage('Run Workflow 5') {
+            steps {
+                script {
+                    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                        echo "Triggering Workflow 5"
+                        build job: 'Playwright/workflow/Workflow_5', wait: true
+                    }
+                }
+            }
+        }
+        
+        stage('Run Workflow 6') {
+            steps {
+                script {
+                    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                        echo "Triggering Workflow 6"
+                        build job: 'Playwright/workflow/Workflow_6', wait: true
+                    }
+                }
+            }
+        }
+        
+        stage('Run Workflow 7') {
+            steps {
+                script {
+                    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                        echo "Triggering Workflow 7"
+                        build job: 'Playwright/workflow/Workflow_7', wait: true
+                    }
+                }
+            }
+        }
+        
+        // stage('Run Workflow 8') {
+        //     steps {
+        //         script {
+        //             catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+        //                 echo "Triggering Workflow 8"
+        //                 build job: 'Playwright/workflow/Workflow_8', wait: true
+        //             }
+        //         }
+        //     }
+        // }
+        
+        // stage('Run Workflow 9') {
+        //     steps {
+        //         script {
+        //             catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+        //                 echo "Triggering Workflow 9"
+        //                 build job: 'Playwright/workflow/Workflow_9', wait: true
+        //             }
+        //         }
+        //     }
+        // }
+        
+        stage('Upload Logs To S3') {
+            steps {
+                script {
+                    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                        echo "Triggering Workflow 9"
+                        build job: 'Playwright/uplaodLogToS3', wait: true
+                    }
+                }
+            }
+        }
+        
+    }
+}

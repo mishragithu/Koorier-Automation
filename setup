@@ -1,0 +1,77 @@
+pipeline {
+    agent any
+
+    tools {
+        nodejs 'node'
+    }
+    environment {
+        WORKING_DIR = "${WORKING_DIR}"
+    }
+
+    stages {
+        stage('Clone Repo') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    git branch: 'main', credentialsId: 'SSH-Automation', url: 'git@github.com:koorier-inc/automation.git'
+                }
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    sh 'npm install'
+                }
+            }
+        }
+
+        stage('Setup Playwright') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    script {
+                        sh '''
+                            # Install Playwright (will use version from package.json if present)
+                            npm install playwright
+
+                            # Install browsers with dependencies
+                            npx playwright install --with-deps chromium
+
+                            # Verify installation
+                            npx playwright --version
+
+                            # List installed browsers
+                            npx playwright install --dry-run
+                        '''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            office365ConnectorSend webhookUrl: "${WEBHOOK_URL}",
+                message: """
+*Pipeline Status Update:*\n
+*Stage:* Initial Setup\n
+*Status:* Completed Successfully \n
+The initial setup has been completed successfully. \n
+[*View Pipeline*](${env.BUILD_URL}pipeline-graph) \n
+[*View Logs*](${env.BUILD_URL}console)\n
+                        """,
+                color : '#00ff00'
+        }
+        failure {
+            office365ConnectorSend webhookUrl: "${WEBHOOK_URL}",
+                message: """
+*Pipeline Status Update:* \n
+*Stage:* Initial Setup \n
+*Status:* Failed \n
+The initial setup has encountered a failure. Please check the logs for more details. \n
+[*View Pipeline*](${env.BUILD_URL}pipeline-graph) \n
+[*View Logs*](${env.BUILD_URL}console)\n
+                        """,
+                color : '#ff0000'
+        }
+    }
+}

@@ -1,0 +1,64 @@
+pipeline {
+    agent any
+    tools {
+        nodejs 'node'
+    }
+    environment {
+        WORKING_DIR = "${WORKING_DIR}"
+        REPORT_DIR = '/home/jenkins/reports'
+        S3_BUCKET = 'jenkins-automation-logs'
+    }
+
+    parameters {
+        string(name: 'BUILD_NUMBER', description: 'Build number for the report')
+        string(name: 'WORKFLOW', description: 'Workflow identifier')
+    }
+
+    stages {
+        stage('Generate Allure Report') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    script {
+                        try {
+                            sh 'npx allure generate --single-file --clean'
+                        } catch (Exception e) {
+                            error "Failed to generate Allure report: ${e.getMessage()}"
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Copy Allure Report') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    script {
+                        echo 'Copying file from EC2 to S3...'
+                        def filePath = '${WORKING_DIR}/allure-report/index.html'
+                        def today = sh(script: 'date +%d-%m-%Y', returnStdout: true).trim()
+                        try {
+                            sh "aws s3 cp ${filePath} s3://${S3_BUCKET}/${today}/reports/${params.WORKFLOW}/"
+                            echo 'File copied successfully!'
+                        } catch (Exception e) {
+                            error "Failed to copy Allure report to S3: ${e.getMessage()}"
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Clear Allure Report') {
+            steps {
+                dir("${WORKING_DIR}") {
+                    script {
+                        try {
+                            sh "rm -rf ${WORKING_DIR}/allure-results/*"
+                        } catch (Exception e) {
+                            error "Failed to move Allure report: ${e.getMessage()}"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
